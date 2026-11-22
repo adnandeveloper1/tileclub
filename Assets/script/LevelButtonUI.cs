@@ -158,6 +158,9 @@ public class LevelButtonUI : MonoBehaviour, IPointerClickHandler
         if (string.IsNullOrEmpty(sceneName)) return;
 
         LevelProgress.CurrentLevel = levelNumber;   // so the game scene knows which level is being played
-        SceneManager.LoadScene(sceneName);
+        if (GameManager.Instance != null)
+            GameManager.Instance.LoadLevelOrShowReward(sceneName);
+        else
+            SceneManager.LoadScene(sceneName);
     }
 }

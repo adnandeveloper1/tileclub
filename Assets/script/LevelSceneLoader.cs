@@ -74,6 +74,9 @@ public class LevelSceneLoader : MonoBehaviour
             return;
         }
 
-        SceneManager.LoadScene(sceneName);
+        if (GameManager.Instance != null)
+            GameManager.Instance.LoadLevelOrShowReward(sceneName);
+        else
+            SceneManager.LoadScene(sceneName);
     }
 }

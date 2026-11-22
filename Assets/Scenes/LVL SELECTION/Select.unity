@@ -136,6 +136,41 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2071009262}
     m_Modifications:
+    - target: {fileID: -5200656450162753806, guid: d94f724efc6ff3e4493074029d6fd73b,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -5200656450162753806, guid: d94f724efc6ff3e4493074029d6fd73b,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -5200656450162753806, guid: d94f724efc6ff3e4493074029d6fd73b,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1332014343}
+    - target: {fileID: -5200656450162753806, guid: d94f724efc6ff3e4493074029d6fd73b,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -5200656450162753806, guid: d94f724efc6ff3e4493074029d6fd73b,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: LoadScene
+      objectReference: {fileID: 0}
+    - target: {fileID: -5200656450162753806, guid: d94f724efc6ff3e4493074029d6fd73b,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: LoadSceneButton, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: -5200656450162753806, guid: d94f724efc6ff3e4493074029d6fd73b,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 895393716393589456, guid: d94f724efc6ff3e4493074029d6fd73b,
         type: 3}
       propertyPath: m_Sprite
@@ -1578,6 +1613,41 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2071009262}
     m_Modifications:
+    - target: {fileID: 2132243139255313320, guid: 9c8ba10c8c3cac148897520391d47482,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2132243139255313320, guid: 9c8ba10c8c3cac148897520391d47482,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2132243139255313320, guid: 9c8ba10c8c3cac148897520391d47482,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1332014344}
+    - target: {fileID: 2132243139255313320, guid: 9c8ba10c8c3cac148897520391d47482,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2132243139255313320, guid: 9c8ba10c8c3cac148897520391d47482,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: LoadScene
+      objectReference: {fileID: 0}
+    - target: {fileID: 2132243139255313320, guid: 9c8ba10c8c3cac148897520391d47482,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: LoadSceneButton, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 2132243139255313320, guid: 9c8ba10c8c3cac148897520391d47482,
+        type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 5192715261939861709, guid: 9c8ba10c8c3cac148897520391d47482,
         type: 3}
       propertyPath: m_Sprite
@@ -1834,6 +1904,11 @@ GameObject:
   - component: {fileID: 1332014338}
   - component: {fileID: 1332014339}
   - component: {fileID: 1332014340}
+  - component: {fileID: 1332014344}
+  - component: {fileID: 1332014343}
+  - component: {fileID: 1332014342}
+  - component: {fileID: 1332014341}
+  - component: {fileID: 1332014345}
   m_Layer: 0
   m_Name: ButtonManager
   m_TagString: Untagged
@@ -1913,6 +1988,71 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   sceneName: 5-10
+--- !u!114 &1332014341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1332014335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57de4c1398d3dd24d9f1124fd7c3ffe2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sceneName: 25-30
+--- !u!114 &1332014342
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1332014335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57de4c1398d3dd24d9f1124fd7c3ffe2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sceneName: 20-25
+--- !u!114 &1332014343
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1332014335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57de4c1398d3dd24d9f1124fd7c3ffe2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sceneName: 15-20
+--- !u!114 &1332014344
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1332014335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57de4c1398d3dd24d9f1124fd7c3ffe2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sceneName: 10-15
+--- !u!114 &1332014345
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1332014335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57de4c1398d3dd24d9f1124fd7c3ffe2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sceneName: 30-35
 --- !u!1 &1339584987
 GameObject:
   m_ObjectHideFlags: 0
@@ -2538,7 +2678,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1928855201}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1332014345}
+        m_TargetAssemblyTypeName: LoadSceneButton, Assembly-CSharp
+        m_MethodName: LoadScene
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1001 &2071009260
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2994,6 +3146,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: RUSSIA(25-30)
       objectReference: {fileID: 0}
+    - target: {fileID: 4488017785863120446, guid: 0bd8faacd8ed0224aa518c75bfa9e1fa,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7553556605549613308, guid: 0bd8faacd8ed0224aa518c75bfa9e1fa,
         type: 3}
       propertyPath: m_Pivot.x
@@ -3169,7 +3326,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1901717240886183592}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1332014341}
+        m_TargetAssemblyTypeName: LoadSceneButton, Assembly-CSharp
+        m_MethodName: LoadScene
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1001 &7043389422099488618
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3364,7 +3533,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 7043389422099488620}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1332014342}
+        m_TargetAssemblyTypeName: LoadSceneButton, Assembly-CSharp
+        m_MethodName: LoadScene
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

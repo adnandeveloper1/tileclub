@@ -22,6 +22,29 @@ public class GameBoardManager : MonoBehaviour
     [Header("Tray (7 slot Images — start with Sprite = None, Alpha = 0)")]
     [SerializeField] private Image[] traySlots;
 
+    [Header("Hint")]
+    [SerializeField] private float hintDuration = 2.5f;
+    private readonly List<TileHintGlow> activeHints = new List<TileHintGlow>();
+    [SerializeField] private HintButtonAnimator hintAnimator;
+    [Header("Hint counter")]
+    [SerializeField] private int hintsPerLevel = 3;
+    [SerializeField] private TMP_Text hintCounterText;
+    [SerializeField] private Button hintButton;
+    private int hintsRemaining;
+    [Header("Undo")]
+    [SerializeField] private int undosPerLevel = 3;
+    [SerializeField] private TMP_Text undoCounterText;
+    [SerializeField] private Button undoButton;
+    private int undosRemaining;
+    private bool undoRunning;
+    private bool matchClearedThisCheck;
+
+    private struct TrayMove
+    {
+    public BoardTile tile;
+    public int slotIndex;
+     }
+    private readonly List<TrayMove> trayMoves = new List<TrayMove>();
     [Header("Tray auto-fit (runtime size calculation)")]
     [Tooltip("Optional. If left empty, the brown tray image ('mini boxes image ') found in the scene is used as the fitting bounds.")]
     [SerializeField] private RectTransform trayFitBoundsOverride;
@@ -119,6 +142,10 @@ public class GameBoardManager : MonoBehaviour
             gameManager = GameManager.Instance;
 
         UpdateCoinText();
+        hintsRemaining = hintsPerLevel;
+        undosRemaining = undosPerLevel;
+        UpdateHintCounter();
+        if (hintAnimator != null) hintAnimator.PlayHintUsed();
 
         if (sunCircle != null)
             finalSunScale = sunCircle.localScale;
@@ -162,13 +189,24 @@ public class GameBoardManager : MonoBehaviour
     private void OnEnable()
     {
         if (gameManager != null)
+        {
             gameManager.OnCoinsChanged += HandleCoinsChanged;
+            gameManager.OnBoostersChanged += RefreshBoosterUI;
+        }
     }
 
     private void OnDisable()
     {
         if (gameManager != null)
+        {
             gameManager.OnCoinsChanged -= HandleCoinsChanged;
+            gameManager.OnBoostersChanged -= RefreshBoosterUI;
+        }
+    }
+    private void RefreshBoosterUI()
+    {
+    UpdateHintCounter();
+    UpdateUndoButton();
     }
 
     private void HandleCoinsChanged(int totalCoins)
@@ -209,12 +247,13 @@ public class GameBoardManager : MonoBehaviour
     /// <summary>Called by a BoardTile when the player taps it.</summary>
     public void OnTileTapped(BoardTile tile)
     {
-        if (inputBlocked || levelEnded || startAnimationPlaying) return;
+        if (inputBlocked || levelEnded || startAnimationPlaying || undoRunning) return;
 
         if (!queuedTiles.Add(tile))
             return;
 
         pendingTiles.Enqueue(tile);
+        ClearHints();
         if (!processingTrayQueue)
             StartCoroutine(ProcessTrayQueue());
     }
@@ -537,10 +576,17 @@ public class GameBoardManager : MonoBehaviour
         slot.rectTransform.position = end;
         ApplyTilePositionOffset(slot);
 
+        matchClearedThisCheck = false;
         yield return StartCoroutine(CheckForMatch());
 
-        if (levelEnded) yield break;
+        if (matchClearedThisCheck)
+        trayMoves.Clear();
+        else
+        trayMoves.Add(new TrayMove { tile = tile, slotIndex = slotIndex });
 
+        UpdateUndoButton();
+
+        if (levelEnded) yield break;
         if (remainingTileCount <= 0)
         {
             levelEnded = true;
@@ -572,8 +618,10 @@ public class GameBoardManager : MonoBehaviour
         {
             int levelNumber = GetLevelNumber();//added
             gameManager.CompleteLevel(levelNumber);
+
             rewardGranted = gameManager.TryAwardWisdomForLevel(levelNumber, out wisdomBefore, out wisdomAfter);
             gameManager.TryAwardCoinsForLevel(levelNumber, out _, out coinsAfter);
+            gameManager.TryQueueChestReward(levelNumber);
         }
 
         // Let win-panel listeners activate the panel before changing its UI.
@@ -746,6 +794,129 @@ public class GameBoardManager : MonoBehaviour
 
         onGameOver?.Invoke();
     }
+    // on hint 
+    /// <summary>Hint button ke OnClick() mein lagao.</summary>
+public void OnHintPressed()
+{
+    if (inputBlocked || levelEnded || startAnimationPlaying) return;
+    if (HintsLeft <= 0) return;
+    ClearHints();
+
+    // tray mein kaunsa icon kitni baar hai
+    var trayCount = new Dictionary<Sprite, int>();
+    foreach (Image slot in traySlots)
+    {
+        if (slot.sprite == null) continue;
+        trayCount.TryGetValue(slot.sprite, out int c);
+        trayCount[slot.sprite] = c + 1;
+    }
+
+    // board ki khuli (tap hone wali) tiles, type ke hisaab se
+    var open = new Dictionary<TileIconType, List<BoardTile>>();
+    foreach (BoardTile tile in GetComponentsInChildren<BoardTile>(false))
+    {
+        if (!tile.IsTappable) continue;
+        if (!open.TryGetValue(tile.type, out List<BoardTile> list))
+        {
+            list = new List<BoardTile>();
+            open[tile.type] = list;
+        }
+        list.Add(tile);
+    }
+    if (open.Count == 0) return;
+
+    // best type: jiske tray mein zyada hain (match ke qareeb), phir jiske board par zyada khuli hain
+    TileIconType bestType = default;
+    int bestScore = -1;
+    int bestInTray = 0;
+    foreach (var kvp in open)
+    {
+        Sprite s = iconDatabase.GetSprite(kvp.Key);
+        int inTray = 0;
+        if (s != null) trayCount.TryGetValue(s, out inTray);
+
+        int score = inTray * 10 + Mathf.Min(kvp.Value.Count, 3);
+        if (score > bestScore)
+        {
+            bestScore = score;
+            bestType = kvp.Key;
+            bestInTray = inTray;
+        }
+    }
+
+    // match poora karne ke liye jitni tiles chahiye utni glow karo
+    int needed = Mathf.Max(1, 3 - bestInTray);
+    List<BoardTile> chosen = open[bestType];
+    for (int i = 0; i < Mathf.Min(needed, chosen.Count); i++)
+        activeHints.Add(TileHintGlow.Show(chosen[i], hintDuration));
+    if (gameManager != null) gameManager.UseHint(); else hintsRemaining--;
+    UpdateHintCounter(); 
+}
+
+private void ClearHints()
+{
+    foreach (TileHintGlow h in activeHints)
+        if (h != null) h.Hide();
+    activeHints.Clear();
+}
+private int HintsLeft => gameManager != null ? gameManager.HintsLeft : hintsRemaining;
+private int UndosLeft => gameManager != null ? gameManager.UndosLeft : undosRemaining;
+
+private void UpdateHintCounter()
+{
+    if (hintCounterText != null) hintCounterText.text = HintsLeft.ToString();
+    if (hintButton != null) hintButton.interactable = HintsLeft > 0;
+}
+// ------
+    /// <summary>Undo button ke OnClick() mein lagao.</summary>
+    public void OnUndoPressed()
+    {
+        if (inputBlocked || levelEnded || startAnimationPlaying) return;
+        if (undoRunning || processingTrayQueue || pendingTiles.Count > 0) return;
+        if (UndosLeft <= 0 || trayMoves.Count == 0) return;
+
+        ClearHints();
+        StartCoroutine(UndoLastMove());
+    }
+
+    private IEnumerator UndoLastMove()
+    {
+        undoRunning = true;
+
+        TrayMove move = trayMoves[trayMoves.Count - 1];
+        trayMoves.RemoveAt(trayMoves.Count - 1);
+
+        Image slot = traySlots[move.slotIndex];
+        Vector3 start = slot.rectTransform.position;
+        Vector3 end = move.tile.transform.position;
+
+        float t = 0f;
+        while (t < flyDuration)
+        {
+            t += Time.deltaTime;
+            slot.rectTransform.position = Vector3.Lerp(start, end, t / flyDuration);
+            yield return null;
+        }
+
+        slot.sprite = null;
+        SetAlpha(slot, 0f);
+        slot.rectTransform.sizeDelta = traySlotTargetSize;
+        slot.rectTransform.position = slotHomePositions[move.slotIndex];
+
+        move.tile.Restore();
+        remainingTileCount++;
+
+        if (gameManager != null) gameManager.UseUndo(); else undosRemaining--;
+        undoRunning = false;
+        UpdateUndoButton();
+    }
+
+   private void UpdateUndoButton()
+{
+    if (undoCounterText != null) undoCounterText.text = UndosLeft.ToString();
+    if (undoButton != null) undoButton.interactable = UndosLeft > 0;
+}
+// on hint 
 
     public void SetBoardInputBlocked(bool blocked)
     {
@@ -830,7 +1001,7 @@ public class GameBoardManager : MonoBehaviour
                     traySlots[idx].rectTransform.localScale = slotHomeScales[idx];
                     traySlots[idx].rectTransform.position = slotHomePositions[idx];
                 }
-
+                matchClearedThisCheck = true;
                 CompactTraySlots();
                 yield break;
             }

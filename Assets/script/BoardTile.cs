@@ -46,7 +46,10 @@ public class BoardTile : MonoBehaviour
 
         boardManager.OnTileTapped(this);
     }
-
+    /// <summary>Tile board par hai aur koi tile uske upar nahi, yani tap ho sakti hai.</summary>
+    public bool IsTappable =>
+    gameObject.activeInHierarchy &&
+    (coveredByTile == null || !coveredByTile.gameObject.activeInHierarchy);
     /// <summary>Called by GameBoardManager once this tile has flown into the tray. Hides this tile from the board.</summary>
     public void RemoveFromBoard()
     {
@@ -54,5 +57,10 @@ public class BoardTile : MonoBehaviour
         // Nothing else to do here — any tile that had "Covered By Tile" pointing
         // at this one will automatically become tappable, since HandleTap()
         // checks coveredByTile.gameObject.activeInHierarchy every time.
+    }
+    /// <summary>Undo par tile wapas board par aati hai. ...</summary>
+   public void Restore()
+    {
+    gameObject.SetActive(true);
     }
 }

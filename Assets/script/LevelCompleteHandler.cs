@@ -33,7 +33,15 @@ public class LevelCompleteHandler : MonoBehaviour
     private IEnumerator LoadHomeAfterWinAnimation()
     {
         yield return new WaitForSeconds(sceneLoadDelay);
+          if (GameManager.Instance != null)
+    {
+        GameManager.Instance.LoadSceneAfterLevel();
+    }
+    else
+    {
+        Debug.LogWarning("LevelCompleteHandler: GameManager not found!");
         SceneManager.LoadScene(homeSceneName);
+    }
     }
 
     private int GetCurrentLevelNumber()

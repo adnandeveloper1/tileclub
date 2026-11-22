@@ -1,10 +1,11 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Central singleton. Ek hi GameObject pe laga do (e.g. Home scene mein "GameManager" naam ka empty object),
 /// aur DontDestroyOnLoad ki wajah se ye har scene mein persist karega.
-/// Coins, Sound aur Level Progress teeno yahin se control hote hain.
+/// Coins, Sound, Level Progress aur Chest Reward teeno yahin se control hote hain.
 /// </summary>
 public class GameManager : MonoBehaviour
 {
@@ -18,6 +19,14 @@ public class GameManager : MonoBehaviour
     private const string LastRewardedLevelKey = "LastRewardedWisdomLevel";
     private const string LastRewardedCoinLevelKey = "LastRewardedCoinLevel";
     private const string SoundMutedKey = "SoundMuted";
+    private const string LastChestRewardedLevelKey = "LastChestRewardedLevel";
+    private const string PendingChestLevelKey = "PendingChestLevel";
+    private const string PendingChestCoinsKey = "PendingChestCoins";
+    private const string HintsLeftKey = "HintsLeft";
+    private const string UndosLeftKey = "UndosLeft";
+    private const string RefillEndKey = "BoosterRefillEndUtc";
+    private const string PendingChestCoinsClaimedKey = "PendingChestCoinsClaimed";
+    private const string PendingLevelSceneKey = "PendingLevelScene";
     private const int InitialWisdom = 83;
 
     public int Coins { get; private set; }
@@ -28,12 +37,44 @@ public class GameManager : MonoBehaviour
     public bool IsSoundMuted { get; private set; }
     public int HighestUnlockedLevel { get; private set; }
 
+    /// <summary>Aakhri level jiska chest reward mil chuka hai (claim ho chuka).</summary>
+    public int LastChestRewardedLevel { get; private set; }
+    /// <summary>Jis level ka chest reward abhi milna baaki hai (0 = koi nahi).</summary>
+    public int PendingChestLevel { get; private set; }
+    /// <summary>Chest se milne wale coins jo abhi claim nahi hue.</summary>
+    public int PendingChestCoins { get; private set; }
+    public int PendingChestCoinsClaimed { get; private set; }
+    public bool HasPendingChestReward => PendingChestLevel > 0 && PendingChestCoins > PendingChestCoinsClaimed;
+    public int HintsLeft { get; private set; }
+    public int UndosLeft { get; private set; }
+    public bool IsRefillRunning { get; private set; }
+    private DateTime refillEndUtc;
+
+/// <summary>Timer mein kitne second baqi hain (timer na chal raha ho to 0).</summary>
+    public float RefillRemainingSeconds =>
+    IsRefillRunning ? Mathf.Max(0f, (float)(refillEndUtc - DateTime.UtcNow).TotalSeconds) : 0f;
+
+    [Header("Hint / Undo refill")]
+    [SerializeField] private int maxHints = 3;
+    [SerializeField] private int maxUndos = 3;
+    [Tooltip("Hint ya Undo 0 hone par itne minute baad dono full ho jayenge.")]
+    [SerializeField] private float refillMinutes = 24f;
+    private string PendingLevelScene { get; set; }
+
     [Header("Wisdom reward per level")]
     [SerializeField] private int[] wisdomRewardsByLevel = { 13, 6 };
 
     [Header("Coin reward per level")]
     [Tooltip("Level 1 ka reward pehle number par, level 2 ka doosre number par, and so on. Last value baqi levels ke liye reuse hogi.")]
     [SerializeField] private int[] coinRewardsByLevel = { 0 };
+
+    [Header("Chest reward (har N levels ke baad)")]
+    [Tooltip("Itne levels poore hone par chest reward scene aayega (4 = level 4, 8, 12...).")]
+    [SerializeField] private int levelsPerReward = 4;
+    [Tooltip("Pehle chest (level 4) ke coins pehle number par, doosre chest (level 8) ke doosre par, and so on. Last value baqi chests ke liye reuse hogi.")]
+    [SerializeField] private int[] chestRewardCoins = { 200 };
+    [SerializeField] private string rewardSceneName = "reward1";
+    [SerializeField] private string homeSceneName = "Home";
 
     /// <summary>The level the player is currently on / most recently completed. Used for things like the reward-bar portion calculation.</summary>
     public int CurrentLevelNumber { get; private set; }
@@ -43,6 +84,7 @@ public class GameManager : MonoBehaviour
     public event Action<bool> OnSoundToggled;
     public event Action<int> OnLevelUnlocked;
     public event Action<int> OnCurrentLevelChanged;
+    public event Action OnBoostersChanged;
 
     private void Awake()
     {
@@ -62,6 +104,9 @@ public class GameManager : MonoBehaviour
         if (coinRewardsByLevel == null || coinRewardsByLevel.Length == 0)
             coinRewardsByLevel = new[] { 0 };
 
+        if (chestRewardCoins == null || chestRewardCoins.Length == 0)
+            chestRewardCoins = new[] { 200 };
+
         LoadAll();
     }
 
@@ -75,9 +120,101 @@ public class GameManager : MonoBehaviour
         LastRewardedLevel = PlayerPrefs.GetInt(LastRewardedLevelKey, 0);
         LastRewardedCoinLevel = PlayerPrefs.GetInt(LastRewardedCoinLevelKey, 0);
         IsSoundMuted = PlayerPrefs.GetInt(SoundMutedKey, 0) == 1;
-
+        LastChestRewardedLevel = PlayerPrefs.GetInt(LastChestRewardedLevelKey, 0);
+        PendingChestLevel = PlayerPrefs.GetInt(PendingChestLevelKey, 0);
+        PendingChestCoins = PlayerPrefs.GetInt(PendingChestCoinsKey, 0);
+        PendingChestCoinsClaimed = PlayerPrefs.GetInt(PendingChestCoinsClaimedKey, 0);
+        PendingLevelScene = PlayerPrefs.GetString(PendingLevelSceneKey, string.Empty);
+        HintsLeft = Mathf.Clamp(PlayerPrefs.GetInt(HintsLeftKey, maxHints), 0, maxHints);
+        UndosLeft = Mathf.Clamp(PlayerPrefs.GetInt(UndosLeftKey, maxUndos), 0, maxUndos);
+        LoadRefillTimer();
         AudioListener.volume = IsSoundMuted ? 0f : 1f;
     }
+    private void Update()
+{
+    if (IsRefillRunning) CheckRefill();
+}
+
+/// <summary>Hint use karo. false = koi hint nahi bacha.</summary>
+public bool UseHint()
+{
+    if (HintsLeft <= 0) return false;
+    HintsLeft--;
+    AfterBoosterUsed();
+    return true;
+}
+
+/// <summary>Undo use karo. false = koi undo nahi bacha.</summary>
+public bool UseUndo()
+{
+    if (UndosLeft <= 0) return false;
+    UndosLeft--;
+    AfterBoosterUsed();
+    return true;
+}
+
+private void AfterBoosterUsed()
+{
+    PlayerPrefs.SetInt(HintsLeftKey, HintsLeft);
+    PlayerPrefs.SetInt(UndosLeftKey, UndosLeft);
+
+    // Koi bhi 0 ho gaya aur timer nahi chal raha to timer shuru
+    if ((HintsLeft <= 0 || UndosLeft <= 0) && !IsRefillRunning)
+        StartRefillTimer();
+
+    PlayerPrefs.Save();
+    OnBoostersChanged?.Invoke();
+}
+
+private void StartRefillTimer()
+{
+    refillEndUtc = DateTime.UtcNow.AddMinutes(refillMinutes);
+    IsRefillRunning = true;
+    PlayerPrefs.SetString(RefillEndKey, refillEndUtc.Ticks.ToString());
+}
+
+private void LoadRefillTimer()
+{
+    IsRefillRunning = false;
+
+    string saved = PlayerPrefs.GetString(RefillEndKey, "");
+    if (!string.IsNullOrEmpty(saved) && long.TryParse(saved, out long ticks)
+        && ticks > DateTime.MinValue.Ticks && ticks < DateTime.MaxValue.Ticks)
+    {
+        refillEndUtc = new DateTime(ticks, DateTimeKind.Utc);
+        IsRefillRunning = true;
+
+        // Phone ki clock peeche kar di ho to timer poore waqt se zyada nahi ho sakta
+        double maxSeconds = refillMinutes * 60.0;
+        if ((refillEndUtc - DateTime.UtcNow).TotalSeconds > maxSeconds)
+        {
+            refillEndUtc = DateTime.UtcNow.AddSeconds(maxSeconds);
+            PlayerPrefs.SetString(RefillEndKey, refillEndUtc.Ticks.ToString());
+        }
+    }
+    else if (HintsLeft <= 0 || UndosLeft <= 0)
+    {
+        StartRefillTimer();   // safety: koi 0 hai lekin timer save nahi tha
+    }
+
+    CheckRefill();   // game band thi aur waqt poora ho chuka ho to foran refill
+}
+
+private void CheckRefill()
+{
+    if (!IsRefillRunning || DateTime.UtcNow < refillEndUtc) return;
+
+    HintsLeft = maxHints;
+    UndosLeft = maxUndos;
+    IsRefillRunning = false;
+
+    PlayerPrefs.SetInt(HintsLeftKey, HintsLeft);
+    PlayerPrefs.SetInt(UndosLeftKey, UndosLeft);
+    PlayerPrefs.DeleteKey(RefillEndKey);
+    PlayerPrefs.Save();
+
+    OnBoostersChanged?.Invoke();
+}
 
     // ---------------- Level Progress ----------------
 
@@ -114,6 +251,7 @@ public class GameManager : MonoBehaviour
             SetCurrentLevel(completedLevelNumber);
 
         UnlockLevel(completedLevelNumber + 1);
+        TryQueueChestReward(completedLevelNumber);
     }
 
     // ---------------- Wisdom ----------------
@@ -183,7 +321,7 @@ public class GameManager : MonoBehaviour
 
     /// <summary>Rewards coins only the first time a level is completed.</summary>
     public bool TryAwardCoinsForLevel(int levelNumber, out int coinsBefore, out int coinsAfter)
-    { 
+    {
         coinsBefore = Coins;
         coinsAfter = Coins;
 
@@ -191,7 +329,6 @@ public class GameManager : MonoBehaviour
             return false;
 
         int reward = GetCoinReward(levelNumber);
-        Debug.Log($"[CoinReward] level={levelNumber}, reward={reward}, coinsBefore={Coins}, lastRewarded={LastRewardedCoinLevel}");
         Coins = Mathf.Max(0, Coins + reward);
         LastRewardedCoinLevel = levelNumber;
 
@@ -224,6 +361,136 @@ public class GameManager : MonoBehaviour
         return true;
     }
 
+    // ---------------- Chest Reward (har N levels ke baad) ----------------
+
+    /// <summary>
+    /// Level win par (level ke normal coins milne ke BAAD) call karo.
+    /// Agar ye level chest reward wala hai (4, 8, 12...) aur pehle nahi mila, to reward "pending" ban jata hai.
+    /// Coins abhi add NAHI hote, isliye win panel mein sirf level ke coins dikhte hain.
+    /// </summary>
+    /// <returns>true agar is level ke baad chest reward aana hai.</returns>
+    public bool TryQueueChestReward(int levelNumber)
+    {
+        if (levelsPerReward <= 0 || levelNumber <= 0) return false;
+        if (levelNumber % levelsPerReward != 0) return false;
+        if (levelNumber <= LastChestRewardedLevel) return false;   // pehle mil chuka
+
+        int amount = GetChestReward(levelNumber);
+        if (amount <= 0) return false;
+
+        if (PendingChestLevel == levelNumber && PendingChestCoins > PendingChestCoinsClaimed)
+            return true;
+
+        PendingChestLevel = levelNumber;
+        PendingChestCoins = amount;
+        PendingChestCoinsClaimed = 0;
+        PlayerPrefs.SetInt(PendingChestLevelKey, PendingChestLevel);
+        PlayerPrefs.SetInt(PendingChestCoinsKey, PendingChestCoins);
+        PlayerPrefs.SetInt(PendingChestCoinsClaimedKey, PendingChestCoinsClaimed);
+        PlayerPrefs.Save();
+        return true;
+    }
+
+    /// <summary>
+    /// Reward scene ki animation khatam hone par call karo.
+    /// Pending chest coins, level ke coins ke saath jama ho jate hain (Coins = level coins + chest coins).
+    /// </summary>
+    public void ClaimChestReward()
+    {
+        if (!HasPendingChestReward) return;
+
+        ClaimChestRewardCoins(PendingChestCoins);
+    }
+
+    public void ClaimChestRewardCoins(int totalClaimed)
+    {
+        if (!HasPendingChestReward) return;
+
+        int targetClaimed = Mathf.Clamp(totalClaimed, PendingChestCoinsClaimed, PendingChestCoins);
+        int newlyClaimed = targetClaimed - PendingChestCoinsClaimed;
+        if (newlyClaimed <= 0) return;
+
+        Coins = Mathf.Max(0, Coins + newlyClaimed);
+        PendingChestCoinsClaimed = targetClaimed;
+
+        PlayerPrefs.SetInt(CoinsKey, Coins);
+        if (PendingChestCoinsClaimed >= PendingChestCoins)
+        {
+            LastChestRewardedLevel = PendingChestLevel;
+            PendingChestLevel = 0;
+            PendingChestCoins = 0;
+            PendingChestCoinsClaimed = 0;
+            PlayerPrefs.SetInt(LastChestRewardedLevelKey, LastChestRewardedLevel);
+            PlayerPrefs.SetInt(PendingChestLevelKey, 0);
+            PlayerPrefs.SetInt(PendingChestCoinsKey, 0);
+            PlayerPrefs.SetInt(PendingChestCoinsClaimedKey, 0);
+        }
+        else
+        {
+            PlayerPrefs.SetInt(PendingChestCoinsClaimedKey, PendingChestCoinsClaimed);
+        }
+
+        PlayerPrefs.Save();
+        OnCoinsChanged?.Invoke(Coins);
+    }
+
+    private int GetChestReward(int levelNumber)
+    {
+        if (chestRewardCoins == null || chestRewardCoins.Length == 0 || levelsPerReward <= 0)
+            return 0;
+
+        int chestNumber = levelNumber / levelsPerReward;                     // level 4 -> 1, level 8 -> 2
+        int index = Mathf.Min(chestNumber - 1, chestRewardCoins.Length - 1);
+        return Mathf.Max(0, chestRewardCoins[index]);
+    }
+
+    /// <summary>
+    /// Level khatam hone ke baad kahan jana hai: chest reward pending ho to reward scene, warna Home.
+    /// Level complete ke "Continue / Home" button ya LevelCompleteHandler se ye call karo.
+    /// </summary>
+    public void LoadSceneAfterLevel()
+    {
+        if (HasPendingChestReward && !string.IsNullOrEmpty(rewardSceneName))
+            SceneManager.LoadScene(rewardSceneName);
+        else
+            SceneManager.LoadScene(homeSceneName);
+    }
+
+    public void LoadLevelOrShowReward(string levelSceneName)
+    {
+        if (string.IsNullOrEmpty(levelSceneName))
+        {
+            Debug.LogError("GameManager: level scene name is empty.");
+            return;
+        }
+
+        if (HasPendingChestReward && !string.IsNullOrEmpty(rewardSceneName))
+        {
+            PendingLevelScene = levelSceneName;
+            PlayerPrefs.SetString(PendingLevelSceneKey, PendingLevelScene);
+            PlayerPrefs.Save();
+            SceneManager.LoadScene(rewardSceneName);
+            return;
+        }
+
+        SceneManager.LoadScene(levelSceneName);
+    }
+
+    public void ContinueAfterChestReward()
+    {
+        string levelSceneName = PendingLevelScene;
+        PendingLevelScene = string.Empty;
+        PlayerPrefs.DeleteKey(PendingLevelSceneKey);
+        PlayerPrefs.Save();
+
+        if (!string.IsNullOrEmpty(levelSceneName))
+            SceneManager.LoadScene(levelSceneName);
+        else
+            LoadHomeScene();
+    }
+
+    public void LoadHomeScene() => SceneManager.LoadScene(homeSceneName);
+
     // ---------------- Sound ----------------
 
     public void SetSoundMuted(bool muted)
@@ -239,38 +506,54 @@ public class GameManager : MonoBehaviour
 
     // ---------------- Reset ----------------
 
-/// <summary>Poori game ko fresh-install state par le aata hai.
-/// Coins 0, Wisdom 83 (InitialWisdom), Level 1 start, sirf Level 1 unlocked.</summary>
-public void ResetAllProgress(bool keepSoundSetting = true)
-{
-    bool wasMuted = IsSoundMuted;
+    /// <summary>Poori game ko fresh-install state par le aata hai.
+    /// Coins 0, Wisdom 83 (InitialWisdom), Level 1 start, sirf Level 1 unlocked, chest rewards bhi reset.</summary>
+    public void ResetAllProgress(bool keepSoundSetting = true)
+    {
+        bool wasMuted = IsSoundMuted;
 
-    PlayerPrefs.DeleteAll();
+        PlayerPrefs.DeleteAll();
 
-    Coins = 0;
-    Wisdom = InitialWisdom;
-    PreviousWisdom = InitialWisdom;
-    LastRewardedLevel = 0;
-    LastRewardedCoinLevel = 0;
-    HighestUnlockedLevel = 1;
-    CurrentLevelNumber = 1;
-    IsSoundMuted = keepSoundSetting ? wasMuted : false;
+        Coins = 0;
+        Wisdom = InitialWisdom;
+        PreviousWisdom = InitialWisdom;
+        LastRewardedLevel = 0;
+        LastRewardedCoinLevel = 0;
+        LastChestRewardedLevel = 0;
+        PendingChestLevel = 0;
+        PendingChestCoins = 0;
+        HintsLeft = maxHints;
+        UndosLeft = maxUndos;
+        IsRefillRunning = false;
+        PendingChestCoinsClaimed = 0;
+        PendingLevelScene = string.Empty;
+        HighestUnlockedLevel = 1;
+        CurrentLevelNumber = 1;
+        IsSoundMuted = keepSoundSetting ? wasMuted : false;
 
-    PlayerPrefs.SetInt(HighestUnlockedLevelKey, HighestUnlockedLevel);
-    PlayerPrefs.SetInt(CurrentLevelNumberKey, CurrentLevelNumber);
-    PlayerPrefs.SetInt(CoinsKey, Coins);
-    PlayerPrefs.SetInt(WisdomKey, Wisdom);
-    PlayerPrefs.SetInt(PreviousWisdomKey, PreviousWisdom);
-    PlayerPrefs.SetInt(LastRewardedLevelKey, LastRewardedLevel);
-    PlayerPrefs.SetInt(LastRewardedCoinLevelKey, LastRewardedCoinLevel);
-    PlayerPrefs.SetInt(SoundMutedKey, IsSoundMuted ? 1 : 0);
-    PlayerPrefs.Save();
+        PlayerPrefs.SetInt(HighestUnlockedLevelKey, HighestUnlockedLevel);
+        PlayerPrefs.SetInt(CurrentLevelNumberKey, CurrentLevelNumber);
+        PlayerPrefs.SetInt(CoinsKey, Coins);
+        PlayerPrefs.SetInt(WisdomKey, Wisdom);
+        PlayerPrefs.SetInt(PreviousWisdomKey, PreviousWisdom);
+        PlayerPrefs.SetInt(LastRewardedLevelKey, LastRewardedLevel);
+        PlayerPrefs.SetInt(LastRewardedCoinLevelKey, LastRewardedCoinLevel);
+        PlayerPrefs.SetInt(LastChestRewardedLevelKey, 0);
+        PlayerPrefs.SetInt(PendingChestLevelKey, 0);
+        PlayerPrefs.SetInt(PendingChestCoinsKey, 0);
+        PlayerPrefs.SetInt(PendingChestCoinsClaimedKey, 0);
+        PlayerPrefs.DeleteKey(PendingLevelSceneKey);
+        PlayerPrefs.SetInt(HintsLeftKey, HintsLeft);
+        PlayerPrefs.SetInt(UndosLeftKey, UndosLeft);
+        PlayerPrefs.SetInt(SoundMutedKey, IsSoundMuted ? 1 : 0);
+        PlayerPrefs.Save();
 
-    AudioListener.volume = IsSoundMuted ? 0f : 1f;
-
-    OnCoinsChanged?.Invoke(Coins);
-    OnWisdomChanged?.Invoke(Wisdom);
-    OnCurrentLevelChanged?.Invoke(CurrentLevelNumber);
-    OnSoundToggled?.Invoke(IsSoundMuted);
-}
+        AudioListener.volume = IsSoundMuted ? 0f : 1f;
+        
+        OnBoostersChanged?.Invoke();
+        OnCoinsChanged?.Invoke(Coins);
+        OnWisdomChanged?.Invoke(Wisdom);
+        OnCurrentLevelChanged?.Invoke(CurrentLevelNumber);
+        OnSoundToggled?.Invoke(IsSoundMuted);
+    }
 }

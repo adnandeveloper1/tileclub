@@ -45,6 +45,9 @@ public class HomeLevelButton : MonoBehaviour
     {
         int levelToPlay = GameManager.Instance != null ? GameManager.Instance.GetHighestUnlockedLevel() : 1;
         string sceneName = scenePrefix + levelToPlay;
-        SceneManager.LoadScene(sceneName);
+        if (GameManager.Instance != null)
+            GameManager.Instance.LoadLevelOrShowReward(sceneName);
+        else
+            SceneManager.LoadScene(sceneName);
     }
 }
