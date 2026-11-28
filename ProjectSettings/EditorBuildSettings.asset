@@ -176,6 +176,36 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/LVL 30-40/lvl40.unity
     guid: ba4d873b0d1a77d47b92e5bc48a104f4
+  - enabled: 1
+    path: Assets/Scenes/LVL 40-50/lvl41.unity
+    guid: f03e545241a69c0438ab22a344823c86
+  - enabled: 1
+    path: Assets/Scenes/LVL 40-50/lvl42.unity
+    guid: ca2857ea941814a4f9fee1ce5d07b506
+  - enabled: 1
+    path: Assets/Scenes/LVL 40-50/lvl43.unity
+    guid: cf5600a4ea6c29c41bb730ad0562c573
+  - enabled: 1
+    path: Assets/Scenes/LVL 40-50/lvl44.unity
+    guid: 536dc832091b1734a948e69d5624a7be
+  - enabled: 1
+    path: Assets/Scenes/LVL 40-50/lvl45.unity
+    guid: 2c8a7eab6557914439e242c2b042a9cb
+  - enabled: 1
+    path: Assets/Scenes/LVL 40-50/lvl46.unity
+    guid: 35c82b1cc29f0594997dd435b7b218c2
+  - enabled: 1
+    path: Assets/Scenes/LVL 40-50/lvl47.unity
+    guid: 3783371263525ca458500ba996585a26
+  - enabled: 1
+    path: Assets/Scenes/LVL 40-50/lvl48.unity
+    guid: a3e314b2124a1814b80abba20efaedf6
+  - enabled: 1
+    path: Assets/Scenes/LVL 40-50/lvl49.unity
+    guid: 62caf263b1143604bb61d0049a7e4527
+  - enabled: 1
+    path: Assets/Scenes/LVL 40-50/lvl50.unity
+    guid: ad9425234edbada4a8ffb40d375b5791
   m_configObjects:
     com.unity.adaptiveperformance.simulator.provider_settings: {fileID: 11400000,
       guid: 5065792c60d5f1f4aa5f30de60c0b9d3, type: 2}
