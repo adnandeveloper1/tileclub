@@ -45,14 +45,30 @@ public class AudioManager : MonoBehaviour
         musicSource.loop = true;
         musicSource.volume = musicVolume;
 
+        // Settings screen ke Music / SFX toggles (SettingsStore keys "music" aur "sfx")
+        musicSource.mute = !SettingsStore.GetBool("music");
+        SettingToggle.OnChanged += OnSettingChanged;
+
         SceneManager.sceneLoaded += OnSceneLoaded;
         OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
     }
 
+    // Toggle badalte hi foran apply ho
+    private void OnSettingChanged(string key, bool on)
+    {
+        if (key == "music")
+            musicSource.mute = !on;
+    }
+
+    private static bool SfxOn => SettingsStore.GetBool("sfx");
+
     private void OnDestroy()
     {
         if (Instance == this)
+        {
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            SettingToggle.OnChanged -= OnSettingChanged;
+        }
     }
 
     private void Update()
@@ -101,31 +117,33 @@ public class AudioManager : MonoBehaviour
 
     private void PlaySfx(AudioClip clip)
     {
-        if (clip != null)
+        if (clip != null && SfxOn)
             sfxSource.PlayOneShot(clip, sfxVolume);
     }
 
     // ---------------- Dusri scripts yahan se call karengi ----------------
 
-    /// <summary>Win par: level music ruk jayegi, win sound chalegi.</summary>
+    /// <summary>Win par: level music ruk jayegi, win sound chalegi (SFX setting ke hisab se).</summary>
     public static void PlayWin()
     {
         if (Instance == null) return;
-        Instance.PlayMusic(Instance.winSound, false);
+        Instance.musicSource.Stop();
+        Instance.PlaySfx(Instance.winSound);
     }
 
-    /// <summary>Lose par: level music ruk jayegi, lose sound chalegi.</summary>
+    /// <summary>Lose par: level music ruk jayegi, lose sound chalegi (SFX setting ke hisab se).</summary>
     public static void PlayLose()
     {
         if (Instance == null) return;
-        Instance.PlayMusic(Instance.loseSound, false);
+        Instance.musicSource.Stop();
+        Instance.PlaySfx(Instance.loseSound);
     }
 
     /// <summary>Locked level par tap karne par.</summary>
   public static void PlayLocked()
 {
     if (Instance == null) return;
-    if (Instance.lockedLevelSound != null)
+    if (Instance.lockedLevelSound != null && SfxOn)
         Instance.sfxSource.PlayOneShot(Instance.lockedLevelSound, Instance.sfxVolume * Instance.lockedBoost);
   }
     /// <summary>3 matching tiles destroy hone par.</summary>

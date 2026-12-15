@@ -6,34 +6,34 @@ EditorUserSettings:
   serializedVersion: 4
   m_ConfigSettings:
     RecentlyUsedSceneGuid-0:
-      value: 56020202060d5a095d575d2041740c44174e4c72297e7f34787f4f67e3b7363d
+      value: 0254010556035f0a095c552116225d44154e1e792a2d7f672c7e4c66e1b8666c
       flags: 0
     RecentlyUsedSceneGuid-1:
-      value: 51520c07525008595b5b597549720b44454e1d78787a25622f794961e3b9373a
+      value: 5252570706575a0858585c7742760e44424e4d2b7b2a7e637a794f6abae5356f
       flags: 0
     RecentlyUsedSceneGuid-2:
-      value: 5004575e575758580e5c5524407606444f4e4f2e287c75652f7e1f61b3b8376a
+      value: 0704575f55570c0a585c0a2114200644434e1b73797927357d7f496ae3b3666c
       flags: 0
     RecentlyUsedSceneGuid-3:
-      value: 50060c55560258095b5d597045205e44434f4d7a7c2a2769747f486bb7e1666e
+      value: 53080302510c0a0b085b0d7144765c44454e4f2e7b707e66287e1867e4b96660
       flags: 0
     RecentlyUsedSceneGuid-4:
-      value: 0202515554010b095c5c5823417b0e44144f482b2e2a27627d2c1b32e7e4326e
-      flags: 0
-    RecentlyUsedSceneGuid-5:
-      value: 5503570703075f080f5f5d7643750f4414154e7b2878766474284a36b6b5666f
-      flags: 0
-    RecentlyUsedSceneGuid-6:
-      value: 02550d5257005b08590b082011275e44174f1e2c2e7c76347e7e4831b7b76d69
-      flags: 0
-    RecentlyUsedSceneGuid-7:
-      value: 5a005552030d5d580e5f597447225c4415161e297e7e7f35797f4c61e1e1676e
-      flags: 0
-    RecentlyUsedSceneGuid-8:
       value: 55000c5e07535a5f0b56097711755a44474f4f2f7b7d7e642e284c60b6b2666f
       flags: 0
+    RecentlyUsedSceneGuid-5:
+      value: 5a005552030d5d580e5f597447225c4415161e297e7e7f35797f4c61e1e1676e
+      flags: 0
+    RecentlyUsedSceneGuid-6:
+      value: 05550c5301505c5a555e547042275a44134e4129282b756678791e63b2b93768
+      flags: 0
+    RecentlyUsedSceneGuid-7:
+      value: 07535750070451585e0c557542750844414f197d2e2a24352c7e4f36b4b6646c
+      flags: 0
+    RecentlyUsedSceneGuid-8:
+      value: 5a55505e54000d0f5a080f2040730944454f4b2b7f2c22347c2b4b65bbb46168
+      flags: 0
     RecentlyUsedSceneGuid-9:
-      value: 53080302510c0a0b085b0d7144765c44454e4f2e7b707e66287e1867e4b96660
+      value: 55530d5e50035f5e5808557b46770e44454e4a2c292922337c7d1e36e0e56269
       flags: 0
     vcSharedLogLevel:
       value: 0d5e400f0650

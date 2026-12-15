@@ -67,6 +67,9 @@
     <Compile Include="Assets\Editor\GameUnlockMenu.cs" />
     <Compile Include="Assets\TutorialInfo\Scripts\Editor\ReadmeEditor.cs" />
     <Compile Include="Assets\Editor\GameResetMenu.cs" />
+    <Compile Include="Assets\Editor\SocialResponsiveTest.cs" />
+    <Compile Include="Assets\Editor\SceneShotTest.cs" />
+    <Compile Include="Assets\Editor\SocialTestMenu.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="UnityEngine">

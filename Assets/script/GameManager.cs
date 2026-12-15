@@ -73,6 +73,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private int levelsPerReward = 4;
     [Tooltip("Pehle chest (level 4) ke coins pehle number par, doosre chest (level 8) ke doosre par, and so on. Last value baqi chests ke liye reuse hogi.")]
     [SerializeField] private int[] chestRewardCoins = { 200 };
+    [Tooltip("Har chest ke saath kitne free Hint / Undo milenge.")]
+    [SerializeField] private int chestBonusHints = 1;
+    [SerializeField] private int chestBonusUndos = 1;
     [SerializeField] private string rewardSceneName = "reward1";
     [SerializeField] private string homeSceneName = "Home";
 
@@ -416,6 +419,7 @@ private void CheckRefill()
         PlayerPrefs.SetInt(CoinsKey, Coins);
         if (PendingChestCoinsClaimed >= PendingChestCoins)
         {
+            GiveChestBoosters();
             LastChestRewardedLevel = PendingChestLevel;
             PendingChestLevel = 0;
             PendingChestCoins = 0;
@@ -432,6 +436,16 @@ private void CheckRefill()
 
         PlayerPrefs.Save();
         OnCoinsChanged?.Invoke(Coins);
+    }
+
+    /// <summary>Har chest ke saath 1 free Hint aur 1 free Undo (max limit tak).</summary>
+    private void GiveChestBoosters()
+    {
+        HintsLeft = Mathf.Min(maxHints, HintsLeft + chestBonusHints);
+        UndosLeft = Mathf.Min(maxUndos, UndosLeft + chestBonusUndos);
+        PlayerPrefs.SetInt(HintsLeftKey, HintsLeft);
+        PlayerPrefs.SetInt(UndosLeftKey, UndosLeft);
+        OnBoostersChanged?.Invoke();
     }
 
     private int GetChestReward(int levelNumber)

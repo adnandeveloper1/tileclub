@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c8e0a4b1e234e1c8af982edd945bd21, type: 3}
+  m_Name: SocialConfig
+  m_EditorClassIdentifier: 
+  avatarSprites:
+  - {fileID: 21300000, guid: 946f3526f4a94b63aaf69db37a6bf481, type: 3}
+  - {fileID: 21300000, guid: 881d7b29e8e340ddbfbaa0d70145c29d, type: 3}
+  - {fileID: 21300000, guid: 7d4d3aa69b584d2abb264e03b389d259, type: 3}
+  - {fileID: 21300000, guid: e50e78b3b04a41e39168ba8ecd9b992e, type: 3}
+  - {fileID: 21300000, guid: 8af0e3c2114f4eca88303a7e1ab3c5d2, type: 3}
+  - {fileID: 21300000, guid: 2647a5e9ac1441bcb65982170847ba17, type: 3}
+  - {fileID: 21300000, guid: 1d728bf898b24b8cb22e7200bca62de6, type: 3}
+  - {fileID: 21300000, guid: 087b2e76e2474bb9b610ce207ffe70eb, type: 3}
+  - {fileID: 21300000, guid: da83bb20dbe8472e80e827bfbe4a8bbf, type: 3}
+  - {fileID: 21300000, guid: 5d4a3de9ba81485abe48c6e1e62a0674, type: 3}
+  - {fileID: 21300000, guid: 842940104e6745c5878a1df7131531d5, type: 3}
+  - {fileID: 21300000, guid: 258ac54d0665494f84bb2c23c9a48ad3, type: 3}
+  tileIcons: {fileID: 11400000, guid: 1d45d7c26242d454b85e9d3d3cdfc4f8, type: 2}
+  wisdomIcon: {fileID: 21300000, guid: 4db4a19da260dc64d8a522df0d25b92d, type: 3}
+  coinIcon: {fileID: 21300000, guid: 239b6df127332624d8a83c2da3fd6521, type: 3}
+  backButton: {fileID: 21300000, guid: 2cbb14af0e59a7b4f9762ac7f6f4f491, type: 3}
+  homeProfileButtonPos: {x: -400, y: -820}
+  homeLeaderboardButtonPos: {x: 400, y: -820}
+  homeButtonSize: 170
+  homeSceneName: Home
