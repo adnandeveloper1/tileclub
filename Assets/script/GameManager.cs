@@ -24,7 +24,9 @@ public class GameManager : MonoBehaviour
     private const string PendingChestCoinsKey = "PendingChestCoins";
     private const string HintsLeftKey = "HintsLeft";
     private const string UndosLeftKey = "UndosLeft";
-    private const string RefillEndKey = "BoosterRefillEndUtc";
+    private const string RefillEndKey = "BoosterRefillEndUtc";          // purana (dono ka ek) timer, sirf migration ke liye
+    private const string HintRefillEndKey = "HintRefillEndUtc";
+    private const string UndoRefillEndKey = "UndoRefillEndUtc";
     private const string PendingChestCoinsClaimedKey = "PendingChestCoinsClaimed";
     private const string PendingLevelSceneKey = "PendingLevelScene";
     private const int InitialWisdom = 83;
@@ -47,17 +49,30 @@ public class GameManager : MonoBehaviour
     public bool HasPendingChestReward => PendingChestLevel > 0 && PendingChestCoins > PendingChestCoinsClaimed;
     public int HintsLeft { get; private set; }
     public int UndosLeft { get; private set; }
-    public bool IsRefillRunning { get; private set; }
-    private DateTime refillEndUtc;
+    // Hint aur Undo ke alag alag timer. Jo booster 0 hota hai sirf usi ka timer chalta hai.
+    public bool IsHintRefillRunning { get; private set; }
+    public bool IsUndoRefillRunning { get; private set; }
+    private DateTime hintRefillEndUtc;
+    private DateTime undoRefillEndUtc;
 
-/// <summary>Timer mein kitne second baqi hain (timer na chal raha ho to 0).</summary>
+    /// <summary>Hint timer mein kitne second baqi hain (na chal raha ho to 0).</summary>
+    public float HintRefillRemainingSeconds =>
+        IsHintRefillRunning ? Mathf.Max(0f, (float)(hintRefillEndUtc - DateTime.UtcNow).TotalSeconds) : 0f;
+    /// <summary>Undo timer mein kitne second baqi hain (na chal raha ho to 0).</summary>
+    public float UndoRefillRemainingSeconds =>
+        IsUndoRefillRunning ? Mathf.Max(0f, (float)(undoRefillEndUtc - DateTime.UtcNow).TotalSeconds) : 0f;
+
+    /// <summary>Koi bhi ek timer chal raha ho (purane code ke liye).</summary>
+    public bool IsRefillRunning => IsHintRefillRunning || IsUndoRefillRunning;
+    /// <summary>Jo timer pehle khatam hoga uske second (purane code ke liye).</summary>
     public float RefillRemainingSeconds =>
-    IsRefillRunning ? Mathf.Max(0f, (float)(refillEndUtc - DateTime.UtcNow).TotalSeconds) : 0f;
+        IsHintRefillRunning && IsUndoRefillRunning ? Mathf.Min(HintRefillRemainingSeconds, UndoRefillRemainingSeconds)
+        : IsHintRefillRunning ? HintRefillRemainingSeconds : UndoRefillRemainingSeconds;
 
     [Header("Hint / Undo refill")]
     [SerializeField] private int maxHints = 3;
     [SerializeField] private int maxUndos = 3;
-    [Tooltip("Hint ya Undo 0 hone par itne minute baad dono full ho jayenge.")]
+    [Tooltip("Hint 0 ho to itne minute baad sirf Hint full hoga; Undo 0 ho to sirf Undo (dono ka alag timer).")]
     [SerializeField] private float refillMinutes = 24f;
     private string PendingLevelScene { get; set; }
 
@@ -161,61 +176,95 @@ private void AfterBoosterUsed()
     PlayerPrefs.SetInt(HintsLeftKey, HintsLeft);
     PlayerPrefs.SetInt(UndosLeftKey, UndosLeft);
 
-    // Koi bhi 0 ho gaya aur timer nahi chal raha to timer shuru
-    if ((HintsLeft <= 0 || UndosLeft <= 0) && !IsRefillRunning)
-        StartRefillTimer();
+    // Sirf wahi timer shuru ho jo booster 0 hua hai
+    if (HintsLeft <= 0 && !IsHintRefillRunning) StartHintTimer();
+    if (UndosLeft <= 0 && !IsUndoRefillRunning) StartUndoTimer();
 
     PlayerPrefs.Save();
     OnBoostersChanged?.Invoke();
 }
 
-private void StartRefillTimer()
+private void StartHintTimer()
 {
-    refillEndUtc = DateTime.UtcNow.AddMinutes(refillMinutes);
-    IsRefillRunning = true;
-    PlayerPrefs.SetString(RefillEndKey, refillEndUtc.Ticks.ToString());
+    hintRefillEndUtc = DateTime.UtcNow.AddMinutes(refillMinutes);
+    IsHintRefillRunning = true;
+    PlayerPrefs.SetString(HintRefillEndKey, hintRefillEndUtc.Ticks.ToString());
+}
+
+private void StartUndoTimer()
+{
+    undoRefillEndUtc = DateTime.UtcNow.AddMinutes(refillMinutes);
+    IsUndoRefillRunning = true;
+    PlayerPrefs.SetString(UndoRefillEndKey, undoRefillEndUtc.Ticks.ToString());
+}
+
+private bool LoadTimer(string key, out DateTime endUtc)
+{
+    endUtc = default;
+    string saved = PlayerPrefs.GetString(key, "");
+    if (string.IsNullOrEmpty(saved) || !long.TryParse(saved, out long ticks)
+        || ticks <= DateTime.MinValue.Ticks || ticks >= DateTime.MaxValue.Ticks)
+        return false;
+
+    endUtc = new DateTime(ticks, DateTimeKind.Utc);
+
+    // Phone ki clock peeche kar di ho to timer poore waqt se zyada nahi ho sakta
+    double maxSeconds = refillMinutes * 60.0;
+    if ((endUtc - DateTime.UtcNow).TotalSeconds > maxSeconds)
+    {
+        endUtc = DateTime.UtcNow.AddSeconds(maxSeconds);
+        PlayerPrefs.SetString(key, endUtc.Ticks.ToString());
+    }
+    return true;
 }
 
 private void LoadRefillTimer()
 {
-    IsRefillRunning = false;
-
-    string saved = PlayerPrefs.GetString(RefillEndKey, "");
-    if (!string.IsNullOrEmpty(saved) && long.TryParse(saved, out long ticks)
-        && ticks > DateTime.MinValue.Ticks && ticks < DateTime.MaxValue.Ticks)
+    // Purane version ka ek hi timer save tha: usay jo booster 0 hai usko de do
+    if (PlayerPrefs.HasKey(RefillEndKey))
     {
-        refillEndUtc = new DateTime(ticks, DateTimeKind.Utc);
-        IsRefillRunning = true;
-
-        // Phone ki clock peeche kar di ho to timer poore waqt se zyada nahi ho sakta
-        double maxSeconds = refillMinutes * 60.0;
-        if ((refillEndUtc - DateTime.UtcNow).TotalSeconds > maxSeconds)
-        {
-            refillEndUtc = DateTime.UtcNow.AddSeconds(maxSeconds);
-            PlayerPrefs.SetString(RefillEndKey, refillEndUtc.Ticks.ToString());
-        }
-    }
-    else if (HintsLeft <= 0 || UndosLeft <= 0)
-    {
-        StartRefillTimer();   // safety: koi 0 hai lekin timer save nahi tha
+        string old = PlayerPrefs.GetString(RefillEndKey, "");
+        if (HintsLeft <= 0 && !PlayerPrefs.HasKey(HintRefillEndKey)) PlayerPrefs.SetString(HintRefillEndKey, old);
+        if (UndosLeft <= 0 && !PlayerPrefs.HasKey(UndoRefillEndKey)) PlayerPrefs.SetString(UndoRefillEndKey, old);
+        PlayerPrefs.DeleteKey(RefillEndKey);
     }
 
+    IsHintRefillRunning = LoadTimer(HintRefillEndKey, out hintRefillEndUtc);
+    IsUndoRefillRunning = LoadTimer(UndoRefillEndKey, out undoRefillEndUtc);
+
+    // safety: booster 0 hai lekin timer save nahi tha
+    if (HintsLeft <= 0 && !IsHintRefillRunning) StartHintTimer();
+    if (UndosLeft <= 0 && !IsUndoRefillRunning) StartUndoTimer();
+
+    PlayerPrefs.Save();
     CheckRefill();   // game band thi aur waqt poora ho chuka ho to foran refill
 }
 
 private void CheckRefill()
 {
-    if (!IsRefillRunning || DateTime.UtcNow < refillEndUtc) return;
+    bool changed = false;
+    DateTime now = DateTime.UtcNow;
 
-    HintsLeft = maxHints;
-    UndosLeft = maxUndos;
-    IsRefillRunning = false;
+    if (IsHintRefillRunning && now >= hintRefillEndUtc)
+    {
+        HintsLeft = maxHints;
+        IsHintRefillRunning = false;
+        PlayerPrefs.SetInt(HintsLeftKey, HintsLeft);
+        PlayerPrefs.DeleteKey(HintRefillEndKey);
+        changed = true;
+    }
 
-    PlayerPrefs.SetInt(HintsLeftKey, HintsLeft);
-    PlayerPrefs.SetInt(UndosLeftKey, UndosLeft);
-    PlayerPrefs.DeleteKey(RefillEndKey);
+    if (IsUndoRefillRunning && now >= undoRefillEndUtc)
+    {
+        UndosLeft = maxUndos;
+        IsUndoRefillRunning = false;
+        PlayerPrefs.SetInt(UndosLeftKey, UndosLeft);
+        PlayerPrefs.DeleteKey(UndoRefillEndKey);
+        changed = true;
+    }
+
+    if (!changed) return;
     PlayerPrefs.Save();
-
     OnBoostersChanged?.Invoke();
 }
 
@@ -538,7 +587,8 @@ private void CheckRefill()
         PendingChestCoins = 0;
         HintsLeft = maxHints;
         UndosLeft = maxUndos;
-        IsRefillRunning = false;
+        IsHintRefillRunning = false;
+        IsUndoRefillRunning = false;
         PendingChestCoinsClaimed = 0;
         PendingLevelScene = string.Empty;
         HighestUnlockedLevel = 1;

@@ -12,6 +12,7 @@ public class LeaderboardEntry
     public int avatarIndex;
     public long score;
     public bool isPlayer;
+    public bool isBot; // dummy player (online list ko bharne ke liye)
 }
 
 /// <summary>
@@ -54,7 +55,7 @@ public class LocalLeaderboardProvider : ILeaderboardProvider
     private const int WorldMonthTop = 180;
     private const int RegionMonthTop = 110;
 
-    private static readonly string[] WorldNames =
+    internal static readonly string[] WorldNames =
     {
         "Luna", "Max", "Sofia", "Leo", "Mia", "Noah", "Emma", "Liam", "Olivia", "Lucas", "Aria", "Ethan",
         "Zara", "Hugo", "Nina", "Omar", "Yuki", "Chen", "Ana", "Mateo", "Elif", "Ivan", "Sara", "Ali",
@@ -62,7 +63,7 @@ public class LocalLeaderboardProvider : ILeaderboardProvider
         "Ghost", "Coco", "Blaze", "Daisy", "Ninja", "Maple", "Orbit"
     };
 
-    private static readonly string[] RegionNames =
+    internal static readonly string[] RegionNames =
     {
         "Ayesha", "Ahmed", "Fatima", "Hamza", "Zainab", "Bilal", "Hira", "Usman", "Maryam", "Hassan",
         "Sana", "Imran", "Iqra", "Faisal", "Noor", "Saad", "Mahnoor", "Danish", "Areeba", "Waqas",

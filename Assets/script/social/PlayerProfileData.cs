@@ -147,7 +147,11 @@ public static class PlayerProfileData
 
     private static string cachedCountryCode;
 
-    /// <summary>Phone ki setting se country code (PK, IN, US ...).</summary>
+    /// <summary>
+    /// Player ki asli country (PK, IN, US ...). Pehle SIM / mobile network ki country dekhte hain
+    /// (ye wahi hai jahan player waqai hai), phir phone ki language wali country (jo aksar
+    /// "English (United Kingdom)" jaisi hoti hai, is liye usay aakhir mein rakha).
+    /// </summary>
     public static string CountryCode
     {
         get
@@ -157,11 +161,29 @@ public static class PlayerProfileData
 #if UNITY_ANDROID && !UNITY_EDITOR
             try
             {
-                using (var locale = new AndroidJavaClass("java.util.Locale"))
-                using (var def = locale.CallStatic<AndroidJavaObject>("getDefault"))
-                    code = def.Call<string>("getCountry");
+                using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+                using (var tm = activity.Call<AndroidJavaObject>("getSystemService", "phone"))
+                {
+                    if (tm != null)
+                    {
+                        code = tm.Call<string>("getNetworkCountryIso");          // mobile network (asli jagah)
+                        if (string.IsNullOrEmpty(code)) code = tm.Call<string>("getSimCountryIso"); // SIM card
+                    }
+                }
             }
             catch (Exception) { code = ""; }
+
+            if (string.IsNullOrEmpty(code))
+            {
+                try
+                {
+                    using (var locale = new AndroidJavaClass("java.util.Locale"))
+                    using (var def = locale.CallStatic<AndroidJavaObject>("getDefault"))
+                        code = def.Call<string>("getCountry");
+                }
+                catch (Exception) { code = ""; }
+            }
 #endif
             if (string.IsNullOrEmpty(code))
             {

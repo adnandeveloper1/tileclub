@@ -82,6 +82,23 @@ public static class SceneShotTest
                 }
                 next = EditorApplication.timeSinceStartup + 1.5;
             }
+            else if (name.StartsWith("do:") || name.StartsWith("act:"))
+            {
+                // "do:profile" = SocialUI action + tasveer; "act:close" = sirf action
+                string arg = name.Substring(name.IndexOf(':') + 1);
+                if (step % 2 == 0)
+                {
+                    if (arg == "offlinelb") LeaderboardService.Provider = new LocalLeaderboardProvider();
+                    else SocialUI.DebugAction(arg);
+                    next = EditorApplication.timeSinceStartup + 2.5;
+                }
+                else
+                {
+                    if (name.StartsWith("do:"))
+                        ScreenCapture.CaptureScreenshot(Path.Combine("SocialTest", "scene_" + currentSize + "_" + arg + ".png"));
+                    next = EditorApplication.timeSinceStartup + 1.0;
+                }
+            }
             else if (step % 2 == 0) { SceneManager.LoadScene(name); next = EditorApplication.timeSinceStartup + 4.0; }
             else { ScreenCapture.CaptureScreenshot(Path.Combine("SocialTest", "scene_" + currentSize + "_" + name + ".png")); next = EditorApplication.timeSinceStartup + 1.0; }
         }

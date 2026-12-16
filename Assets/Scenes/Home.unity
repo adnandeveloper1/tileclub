@@ -943,7 +943,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 00649d3ea99e2a54e8e459666c0fa947, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 50e3993c52495a840a9b33c1922ba90a, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1581,6 +1581,12 @@ MonoBehaviour:
   timerText: {fileID: 1857018685}
   container: {fileID: 0}
   prefix: 
+  booster: 0
+  countText: {fileID: 0}
+  autoCountPosition: {x: 66, y: 62}
+  autoCountBadgeSize: 70
+  autoCountFontSize: 50
+  autoBadgeColor: {r: 0.8862745, g: 0.1764706, b: 0.23529412, a: 1}
 --- !u!114 &877368215
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2631,7 +2637,7 @@ MonoBehaviour:
   tapsNeeded: 1
   withinSeconds: 150
   totalLevels: 60
-  onlyInDevelopmentBuild: 0
+  onlyInDevelopmentBuild: 1
 --- !u!1 &1462967802
 GameObject:
   m_ObjectHideFlags: 0
@@ -3908,6 +3914,12 @@ MonoBehaviour:
   timerText: {fileID: 194336773}
   container: {fileID: 0}
   prefix: 
+  booster: 0
+  countText: {fileID: 0}
+  autoCountPosition: {x: 66, y: 62}
+  autoCountBadgeSize: 70
+  autoCountFontSize: 50
+  autoBadgeColor: {r: 0.8862745, g: 0.1764706, b: 0.23529412, a: 1}
 --- !u!114 &1985211156
 MonoBehaviour:
   m_ObjectHideFlags: 0

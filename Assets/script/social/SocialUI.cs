@@ -628,8 +628,15 @@ public class SocialUI : MonoBehaviour
         scopeWorldRing.color = world ? Gold : new Color(1, 1, 1, 0.35f);
         scopeRegionRing.color = world ? new Color(1, 1, 1, 0.35f) : Gold;
 
-        LeaderboardService.Provider.GetScores(period, scope, LeaderboardRows, ShowRows);
+        // Online list der se aati hai: sirf aakhri request ka jawab dikhao (tab jaldi badlne par purana na aaye)
+        int request = ++leaderboardRequest;
+        LeaderboardService.Provider.GetScores(period, scope, LeaderboardRows, (rows, player) =>
+        {
+            if (request == leaderboardRequest) ShowRows(rows, player);
+        });
     }
+
+    private int leaderboardRequest;
 
     private void ShowRows(List<LeaderboardEntry> rows, LeaderboardEntry player)
     {

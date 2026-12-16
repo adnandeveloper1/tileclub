@@ -5,7 +5,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Home scene mein Hint / Undo chest ke upar:
 /// - Kitne Hint / Undo bache hain (count), hamesha dikhta hai aur game khelne ke baad khud update hota hai.
-/// - Refill ka countdown (jaise 23:59), sirf tab dikhta hai jab timer chal raha ho (hint ya undo 0 ho chuka ho).
+/// - Refill ka countdown (jaise 23:59), sirf tab dikhta hai jab timer chal raha ho (sirf us booster ka jo 0 ho chuka ho).
 /// - Stars hamesha dikhte hain (pehle timer ke saath chhup jaate the).
 ///
 /// Setup:
@@ -54,7 +54,9 @@ public class BoosterTimerDisplay : MonoBehaviour
 
         UpdateCount(gm);
 
-        bool running = gm != null && gm.IsRefillRunning;
+        // Har chest sirf apna timer dikhata hai (Hint ka alag, Undo ka alag)
+        bool isUndo = booster == BoosterType.Undo;
+        bool running = gm != null && (isUndo ? gm.IsUndoRefillRunning : gm.IsHintRefillRunning);
 
         if (shown != running)
         {
@@ -64,7 +66,7 @@ public class BoosterTimerDisplay : MonoBehaviour
 
         if (!running || timerText == null) return;
 
-        int total = Mathf.CeilToInt(gm.RefillRemainingSeconds);
+        int total = Mathf.CeilToInt(isUndo ? gm.UndoRefillRemainingSeconds : gm.HintRefillRemainingSeconds);
         int minutes = total / 60;
         int seconds = total % 60;
         timerText.text = prefix + minutes.ToString("00") + ":" + seconds.ToString("00");
