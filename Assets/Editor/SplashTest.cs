@@ -10,7 +10,7 @@ public static class SplashTest
 {
     private const string FlagFile = "SocialTest/splash.flag";
     private const string StepKey = "SplashTest_Step";
-    private static readonly float[] ShotTimes = { 0.3f, 0.9f, 1.8f, 2.8f, 3.4f, 4.4f };
+    private static readonly float[] ShotTimes = { 0.6f, 1.5f, 2.4f, 3.2f, 3.9f, 6.0f };
     private static double start;
 
     static SplashTest()

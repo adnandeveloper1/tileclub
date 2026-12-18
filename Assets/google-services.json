@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1003870943526",
+    "project_id": "tileclub-a10be",
+    "storage_bucket": "tileclub-a10be.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1003870943526:android:31b50c33b64b6f59d769e7",
+        "android_client_info": {
+          "package_name": "com.nexappra.tileclubpro"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyApVtZnj4H45SfqMeqXLWnBN9z1FKrW3jA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

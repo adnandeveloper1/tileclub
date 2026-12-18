@@ -145,6 +145,7 @@ public class GameBoardManager : MonoBehaviour
         hintsRemaining = hintsPerLevel;
         undosRemaining = undosPerLevel;
         UpdateHintCounter();
+        UpdateUndoButton(); // level start par hi undo 0 ho to grey (hint ki tarah)
         if (hintAnimator != null) hintAnimator.PlayHintUsed();
 
         if (sunCircle != null)

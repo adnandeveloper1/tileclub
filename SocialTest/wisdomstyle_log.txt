@@ -1,0 +1,3 @@
+material ok TextMeshPro/Distance Field
+applied to 83 in Home (scene had unsaved changes before: True)
+not saved automatically - user should press Ctrl+S

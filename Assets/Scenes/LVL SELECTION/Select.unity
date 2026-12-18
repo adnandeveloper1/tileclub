@@ -2134,7 +2134,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   contentParent: {fileID: 497007139}
-  unlockAllForTesting: 1
+  unlockAllForTesting: 0
   firstDelay: 0.5
   stagger: 0.4
 --- !u!1 &1332014335
@@ -2975,7 +2975,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 50e3993c52495a840a9b33c1922ba90a, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 5ada6991520594a48b024c32b26f5bad, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1

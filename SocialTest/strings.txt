@@ -1,0 +1,43 @@
+en	es	fr	de	pt	it	tr	id	nl	pl
+# Pehla column English (scene mein jo likha hai). Naya text: nayi line, Tab se alag.
+Wisdom	Sabiduría	Sagesse	Weisheit	Sabedoria	Saggezza	Bilgelik	Kebijaksanaan	Wijsheid	Mądrość
+Loading...	Cargando...	Chargement...	Lädt...	Carregando...	Caricamento...	Yükleniyor...	Memuat...	Laden...	Ładowanie...
+Shop	Tienda	Boutique	Shop	Loja	Negozio	Mağaza	Toko	Winkel	Sklep
+Privacy options	Privacidad	Confidentialité	Datenschutz	Privacidade	Privacy	Gizlilik	Privasi	Privacy	Prywatność
+Edit tileset	Editar fichas	Modifier tuiles	Kacheln ändern	Editar peças	Modifica tessere	Taşları düzenle	Ubah ubin	Tegels bewerken	Edytuj kafelki
+Breaking Blocks Animation	Animación de bloques	Animation des blocs	Block-Animation	Animação dos blocos	Animazione blocchi	Blok kırılma animasyonu	Animasi blok pecah	Animatie brekende blokken	Animacja rozbijania bloków
+Intro animation	Animación inicial	Animation d'intro	Intro-Animation	Animação inicial	Animazione iniziale	Giriş animasyonu	Animasi pembuka	Intro-animatie	Animacja wstępna
+Queue bar on top	Barra de cola arriba	Barre de file en haut	Leiste oben	Barra de fila no topo	Barra in alto	Sıra çubuğu üstte	Bilah antrean di atas	Balk bovenaan	Pasek kolejki u góry
+Sound effects	Efectos de sonido	Effets sonores	Soundeffekte	Efeitos sonoros	Effetti sonori	Ses efektleri	Efek suara	Geluidseffecten	Efekty dźwiękowe
+Terms of service	Condiciones	Conditions	Nutzungsbedingungen	Termos de uso	Termini	Hizmet şartları	Ketentuan	Voorwaarden	Regulamin
+Language	Idioma	Langue	Sprache	Idioma	Lingua	Dil	Bahasa	Taal	Język
+Settings	Ajustes	Paramètres	Einstellungen	Configurações	Impostazioni	Ayarlar	Pengaturan	Instellingen	Ustawienia
+Music	Música	Musique	Musik	Música	Musica	Müzik	Musik	Muziek	Muzyka
+Consume lightning bolts only during tournaments	Usar rayos solo en torneos	Utiliser les éclairs seulement en tournoi	Blitze nur in Turnieren verbrauchen	Usar raios só em torneios	Usa i fulmini solo nei tornei	Şimşekleri sadece turnuvalarda kullan	Gunakan petir hanya saat turnamen	Bliksems alleen in toernooien gebruiken	Używaj błyskawic tylko w turniejach
+Confirm using boosters	Confirmar uso de potenciadores	Confirmer les bonus	Booster-Nutzung bestätigen	Confirmar uso de reforços	Conferma uso potenziamenti	Güçlendirici kullanımını onayla	Konfirmasi pakai booster	Boosters bevestigen	Potwierdzaj wzmocnienia
+Notifications	Notificaciones	Notifications	Benachrichtigungen	Notificações	Notifiche	Bildirimler	Notifikasi	Meldingen	Powiadomienia
+Support	Soporte	Assistance	Support	Suporte	Assistenza	Destek	Bantuan	Ondersteuning	Pomoc
+Vibrations	Vibración	Vibrations	Vibration	Vibração	Vibrazione	Titreşim	Getaran	Trillingen	Wibracje
+Score system	Sistema de puntos	Système de score	Punktesystem	Sistema de pontos	Sistema punti	Puan sistemi	Sistem skor	Scoresysteem	System punktów
+Auto Complete	Autocompletar	Fin automatique	Auto-Abschluss	Completar automático	Completamento automatico	Otomatik tamamla	Selesai otomatis	Automatisch voltooien	Autouzupełnianie
+Sign in with Google	Iniciar sesión con Google	Se connecter avec Google	Mit Google anmelden	Entrar com o Google	Accedi con Google	Google ile oturum aç	Masuk dengan Google	Inloggen met Google	Zaloguj się przez Google
+Stats	Estadísticas	Stats	Statistik	Estatísticas	Statistiche	İstatistikler	Statistik	Statistieken	Statystyki
+Leaderboard	Clasificación	Classement	Bestenliste	Classificação	Classifica	Sıralama	Peringkat	Ranglijst	Ranking
+Edit profile	Editar perfil	Modifier le profil	Profil bearbeiten	Editar perfil	Modifica profilo	Profili düzenle	Ubah profil	Profiel bewerken	Edytuj profil
+Edit	Editar	Modifier	Bearbeiten	Editar	Modifica	Düzenle	Ubah	Bewerken	Edytuj
+Confirm	Confirmar	Confirmer	Bestätigen	Confirmar	Conferma	Onayla	Konfirmasi	Bevestigen	Potwierdź
+Enter a nickname:	Escribe un apodo:	Entrez un pseudo :	Spitzname eingeben:	Digite um apelido:	Inserisci un nickname:	Bir takma ad gir:	Masukkan nama panggilan:	Voer een bijnaam in:	Wpisz pseudonim:
+Select a portrait:	Elige un retrato:	Choisissez un portrait :	Porträt auswählen:	Escolha um retrato:	Scegli un ritratto:	Bir portre seç:	Pilih potret:	Kies een portret:	Wybierz portret:
+Your name	Tu nombre	Votre nom	Dein Name	Seu nome	Il tuo nome	Adın	Namamu	Je naam	Twoje imię
+Levels completed	Niveles completados	Niveaux terminés	Abgeschlossene Level	Níveis concluídos	Livelli completati	Tamamlanan seviyeler	Level selesai	Voltooide levels	Ukończone poziomy
+Games played	Partidas jugadas	Parties jouées	Gespielte Spiele	Partidas jogadas	Partite giocate	Oynanan oyunlar	Permainan dimainkan	Gespeelde spellen	Rozegrane gry
+Coins	Monedas	Pièces	Münzen	Moedas	Monete	Altınlar	Koin	Munten	Monety
+Playing since	Jugando desde	Joue depuis	Spielt seit	Jogando desde	Gioca dal	Oynama başlangıcı	Bermain sejak	Speelt sinds	Gra od
+World	Mundo	Monde	Welt	Mundo	Mondo	Dünya	Dunia	Wereld	Świat
+This month	Este mes	Ce mois-ci	Dieser Monat	Este mês	Questo mese	Bu ay	Bulan ini	Deze maand	Ten miesiąc
+Month	Mes	Mois	Monat	Mês	Mese	Ay	Bulan	Maand	Miesiąc
+Total	Total	Total	Gesamt	Total	Totale	Toplam	Total	Totaal	Łącznie
+Online	En línea	En ligne	Online	Online	Online	Çevrimiçi	Daring	Online	Online
+Offline	Sin conexión	Hors ligne	Offline	Offline	Offline	Çevrimdışı	Luring	Offline	Offline
+Rank	Puesto	Rang	Rang	Posição	Posizione	Sıra	Peringkat	Rang	Miejsce
+Score	Puntos	Score	Punkte	Pontos	Punti	Puan	Skor	Score	Wynik

@@ -28,9 +28,13 @@ public class NexAppraSplash : MonoBehaviour
     private CanvasGroup imageGroup;
     private float savedTimeScale = 1f;
 
+    /// <summary>true karo to start mein "Powered by NexAppra" screen phir se aayegi.</summary>
+    public static bool Enabled = false;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Show()
     {
+        if (!Enabled) return; // user ne 2026-12-17 ko start wali screen band karwai
         if (SceneManager.GetActiveScene().name != FirstScene) return;
         var tex = Resources.Load<Texture2D>(ImageName);
         if (tex == null) return;

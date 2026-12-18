@@ -8472,8 +8472,8 @@ MonoBehaviour:
   hintCounterText: {fileID: 195490127}
   hintButton: {fileID: 285757286}
   undosPerLevel: 3
-  undoCounterText: {fileID: 0}
-  undoButton: {fileID: 0}
+  undoCounterText: {fileID: 328050913}
+  undoButton: {fileID: 818132533}
   trayFitBoundsOverride: {fileID: 1454279246}
   tilePaddingOverrides:
   - icon: {fileID: 21300000, guid: ca46277637194814895fcd783fc27fad, type: 3}

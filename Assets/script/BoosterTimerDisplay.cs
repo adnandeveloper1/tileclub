@@ -20,6 +20,8 @@ public class BoosterTimerDisplay : MonoBehaviour
     public enum BoosterType { Auto, Hint, Undo }
 
     [SerializeField] private TMP_Text timerText;
+    [Tooltip("Off = timer peeche chalta rahega lekin screen par nahi dikhega (naya Home UI). Count laal circle mein dikhta hai.")]
+    [SerializeField] private bool showTimer = false;
     [Tooltip("Timer nahi chal raha to ye object chhup jata hai. Khali chhodo to sirf Timer Text chhupega (stars nahi).")]
     [SerializeField] private GameObject container;
     [Tooltip("Text ke aage kuch likhna ho, jaise 'Refill in '. Khali chhod sakti ho.")]
@@ -57,6 +59,7 @@ public class BoosterTimerDisplay : MonoBehaviour
         // Har chest sirf apna timer dikhata hai (Hint ka alag, Undo ka alag)
         bool isUndo = booster == BoosterType.Undo;
         bool running = gm != null && (isUndo ? gm.IsUndoRefillRunning : gm.IsHintRefillRunning);
+        if (!showTimer) running = false; // timer hidden: GameManager mein chalta rahta hai, sirf dikhta nahi
 
         if (shown != running)
         {

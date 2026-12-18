@@ -274,10 +274,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 04664016b79c35d48977720c982150e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  levels:
-  - levelName: lvl5
-    button: {fileID: 2100784299}
-    sceneName: lvl5
+  levels: []
 --- !u!4 &22763524
 Transform:
   m_ObjectHideFlags: 0

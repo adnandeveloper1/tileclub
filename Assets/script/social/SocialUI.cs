@@ -169,7 +169,63 @@ public class SocialUI : MonoBehaviour
     // HOME BUTTONS
     // =====================================================================
 
+    // Naya Home look (gold frame + ribbon). Tasveerein: Assets/Resources/HomeButtons/
+    private const string HomeArt = "HomeButtons/";
+    private const float FancyScale = 1.3f; // naye frame wale buttons thore bare
+    private static readonly Vector2 FancyLift = new Vector2(0f, 50f); // ribbon ke liye thora upar
+
     private void BuildHomeButtons()
+    {
+        Sprite frame = Resources.Load<Sprite>(HomeArt + "home button frame");
+        if (frame != null) { BuildFancyHomeButtons(frame); return; }
+        BuildPlainHomeButtons();
+    }
+
+    /// <summary>Reference jaisa: gol gold frame, andar avatar / purple rankings icon, neeche gold ribbon par naam.</summary>
+    private void BuildFancyHomeButtons(Sprite frame)
+    {
+        float size = config.homeButtonSize * FancyScale;
+        float inset = size * 0.07f;
+
+        // ---- Profile ----
+        var profileBtn = NewRect("ProfileButton", homeCanvas.transform);
+        Center(profileBtn, config.homeProfileButtonPos + FancyLift, new Vector2(size, size));
+        var holder = NewRect("Avatar", profileBtn);
+        Stretch(holder, inset);
+        homeAvatar = new AvatarView(this, holder, size - 2 * inset, true);
+        homeAvatar.Set(PlayerProfileData.AvatarIndex);
+        AddFrameAndRibbon(profileBtn, frame, "ribbon profile", size);
+        AddButton(profileBtn.gameObject, homeAvatar.ring, ShowProfile);
+
+        // ---- Rankings (leaderboard) ----
+        var lbBtn = NewRect("LeaderboardButton", homeCanvas.transform);
+        Center(lbBtn, config.homeLeaderboardButtonPos + FancyLift, new Vector2(size, size));
+        var iconRt = NewRect("Icon", lbBtn);
+        Stretch(iconRt, inset);
+        var icon = AddImage(iconRt.gameObject, Resources.Load<Sprite>(HomeArt + "rankings icon"), Color.white);
+        icon.preserveAspect = true;
+        AddFrameAndRibbon(lbBtn, frame, "ribbon rankings", size);
+        AddButton(lbBtn.gameObject, icon, ShowLeaderboard);
+    }
+
+    private void AddFrameAndRibbon(RectTransform btn, Sprite frame, string ribbonName, float size)
+    {
+        var f = NewRect("Frame", btn);
+        Stretch(f);
+        var fi = AddImage(f.gameObject, frame, Color.white);
+        fi.preserveAspect = true;
+        fi.raycastTarget = false;
+
+        Sprite rib = Resources.Load<Sprite>(HomeArt + ribbonName);
+        if (rib == null) return;
+        var r = NewRect("Ribbon", btn);
+        float w = size * 1.3f;
+        Center(r, new Vector2(0, -size * 0.40f), new Vector2(w, w * rib.rect.height / rib.rect.width));
+        var ri = AddImage(r.gameObject, rib, Color.white);
+        ri.preserveAspect = true; // ribbon par click bhi button dabata hai
+    }
+
+    private void BuildPlainHomeButtons()
     {
         float size = config.homeButtonSize;
 
@@ -929,6 +985,7 @@ public class SocialUI : MonoBehaviour
 
     private void Open(GameObject screen)
     {
+        Localization.ApplyTo(screen); // zaban ke mutabiq text
         screen.SetActive(true);
         screen.transform.SetAsLastSibling();
         if (editPopup != null && screen != editPopup && editPopup.activeSelf) editPopup.transform.SetAsLastSibling();
